@@ -1,0 +1,124 @@
+index.html<!DOCTYPE html><html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liga Estilo Brasileirão</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#0b1e13; color:#fff; padding:20px }
+    h1,h2 { text-align:center }
+    button { padding:6px 10px; cursor:pointer }
+    input { padding:6px; margin:4px }
+    table { width:100%; border-collapse:collapse; margin-top:20px; background:#102d1c }
+    th, td { border:1px solid #1e4d32; padding:8px; text-align:center }
+    th { background:#1e4d32 }
+    tr:hover { background:#184f33; cursor:pointer }
+    .hidden { display:none }
+    .card { background:#102d1c; padding:15px; border-radius:8px; margin-top:15px }
+  </style>
+</head>
+<body><h1>🏆 Liga Estilo Brasileirão</h1><div class="card" id="login">
+  <h2>Entrar na Liga</h2>
+  <input id="playerName" placeholder="Seu nome" />
+  <input id="leagueCode" placeholder="Código da liga" />
+  <button onclick="enterLeague()">Entrar</button>
+</div><div class="card hidden" id="league">
+  <h2 id="leagueTitle"></h2><button onclick="addTeam()">➕ Adicionar Time</button>
+
+  <table id="table">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>P</th>
+        <th>J</th>
+        <th>V</th>
+        <th>E</th>
+        <th>D</th>
+        <th>SG</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div><div class="card hidden" id="teamView">
+  <h2 id="teamName"></h2>
+  <button onclick="back()">⬅ Voltar</button>
+  <button onclick="addPlayer()">➕ Adicionar Jogador</button>  <table id="players">
+    <thead>
+      <tr>
+        <th>Jogador</th>
+        <th>Gols</th>
+        <th>Assist.</th>
+        <th>Defesas</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div><script>
+let league = null;
+let currentTeam = null;
+
+function enterLeague(){
+  const name = playerName.value.trim();
+  const code = leagueCode.value.trim();
+  if(!name || !code) return alert('Preencha tudo');
+
+  league = JSON.parse(localStorage.getItem(code)) || { code, teams:[] };
+  localStorage.setItem(code, JSON.stringify(league));
+
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('league').classList.remove('hidden');
+  leagueTitle.innerText = 'Liga: ' + code;
+  renderTable();
+}
+
+function addTeam(){
+  const name = prompt('Nome do time');
+  if(!name) return;
+  league.teams.push({ name, p:0,j:0,v:0,e:0,d:0,sg:0, players:[] });
+  save(); renderTable();
+}
+
+function renderTable(){
+  const tbody = document.querySelector('#table tbody');
+  tbody.innerHTML='';
+  league.teams.forEach((t,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${t.name}</td><td>${t.p}</td><td>${t.j}</td><td>${t.v}</td><td>${t.e}</td><td>${t.d}</td><td>${t.sg}</td>`;
+    tr.onclick = ()=>openTeam(i);
+    tbody.appendChild(tr);
+  });
+}
+
+function openTeam(i){
+  currentTeam = league.teams[i];
+  leagueDiv(false);
+  teamView.classList.remove('hidden');
+  teamName.innerText = currentTeam.name;
+  renderPlayers();
+}
+
+function renderPlayers(){
+  const tbody = document.querySelector('#players tbody');
+  tbody.innerHTML='';
+  currentTeam.players.forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${p.name}</td><td>${p.g}</td><td>${p.a}</td><td>${p.d}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function addPlayer(){
+  const name = prompt('Nome do jogador');
+  if(!name) return;
+  currentTeam.players.push({ name, g:0,a:0,d:0 });
+  save(); renderPlayers();
+}
+
+function back(){
+  teamView.classList.add('hidden');
+  document.getElementById('league').classList.remove('hidden');
+}
+
+function save(){ localStorage.setItem(league.code, JSON.stringify(league)); }
+function leagueDiv(show=true){ document.getElementById('league').classList.toggle('hidden', !show); }
+</script></body>
+</html>
